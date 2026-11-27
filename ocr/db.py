@@ -115,6 +115,7 @@ def claim(limit: int = 1) -> List[dict]:
             SELECT id, image_keys
               FROM vehicle_intake
              WHERE processing_status = 'QUEUED'
+               AND review_status <> 'DISCARDED'
              ORDER BY created_at
              FOR UPDATE SKIP LOCKED
              LIMIT %s

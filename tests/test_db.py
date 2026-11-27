@@ -322,6 +322,13 @@ class TestBoundary:
             assert after[column] == before[column], f"the worker wrote {column}"
         assert after["review_status"] == "PENDING"
 
+    def test_a_deleted_row_still_queued_is_not_read(self, db):
+        intake_id = queue_one()
+        with psycopg.connect(TEST_URL, autocommit=True) as conn:
+            conn.execute("UPDATE vehicle_intake SET review_status = 'DISCARDED' WHERE id = %s",
+                         (intake_id,))
+        assert db.claim(1) == []
+
     def test_a_row_a_csr_has_finished_is_never_re_read(self, db):
         """A completed row is not queue work, whatever its processing_status says.
 
